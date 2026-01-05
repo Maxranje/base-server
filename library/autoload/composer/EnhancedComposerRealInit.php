@@ -8,7 +8,7 @@ class EnhancedComposerRealInit
 
     public static function loadClassLoader($class)
     {
-        if ('Composer\Autoload\EnhancedClassLoader' === $class) {
+        if ('Zycomposer\Autoload\EnhancedClassLoader' === $class) {
             require SYSPATH . '/autoload/composer/EnhancedClassLoader.php';
         }
     }
@@ -20,11 +20,11 @@ class EnhancedComposerRealInit
         }
 
         spl_autoload_register(array('EnhancedComposerRealInit', 'loadClassLoader'), true, true);
-        self::$loader = $loader = new \Composer\Autoload\EnhancedClassLoader();
+        self::$loader = $loader = new \Zycomposer\Autoload\EnhancedClassLoader();
         spl_autoload_unregister(array('EnhancedComposerRealInit', 'loadClassLoader'));
 
         require_once SYSPATH . '/autoload/composer/EnhancedComposerStaticInit.php';
-        call_user_func(\Composer\Autoload\EnhancedComposerStaticInit::getInitializer($loader));
+        call_user_func(\Zycomposer\Autoload\EnhancedComposerStaticInit::getInitializer($loader));
 
         $loader->register(true);
         return $loader;

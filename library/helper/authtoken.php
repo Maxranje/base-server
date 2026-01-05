@@ -1,11 +1,9 @@
 <?php
 
 // auth验证
-class Zy_Helper_Authtoken {  
+class Zy_Helper_AuthToken {  
     
     const TOKEN_RULER = "%s_%s";
-
-
 
     public static function buildToken($uid) {
         return md5(sprintf(self::TOKEN_RULER, $uid, date("Ymd")));

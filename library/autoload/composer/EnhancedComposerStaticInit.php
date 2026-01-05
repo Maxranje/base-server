@@ -1,6 +1,6 @@
 <?php
 
-namespace Composer\Autoload;
+namespace Zycomposer\Autoload;
 defined('SYSPATH') OR exit('No direct script access allowed');
 
 class EnhancedComposerStaticInit
@@ -26,9 +26,9 @@ class EnhancedComposerStaticInit
     public static function getInitializer(EnhancedClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixesPsr0 = self::$prefixesPsr0;
-            $loader->thirdPartyPsr4 = self::$thirdPartyPsr4;
-            $loader->classMap = self::$classMap;
+            $loader->prefixesPsr0 = EnhancedComposerStaticInit::$prefixesPsr0;
+            $loader->thirdPartyPsr4 = EnhancedComposerStaticInit::$thirdPartyPsr4;
+            $loader->classMap = EnhancedComposerStaticInit::$classMap;
         }, null, EnhancedClassLoader::class);
     }
 }

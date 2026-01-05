@@ -15,9 +15,11 @@ class Zy_Core_Rpc
         if (empty($params["url"])) {
             return false ;
         }
+
         $header = array(
             'Content-type: application/json'
         );
+        
         if (!empty($params['header'])) {
             $header = $params['header'];
         }

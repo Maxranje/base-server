@@ -270,6 +270,87 @@ class Zy_Database_Dbsqlmaker
         return $sql;
     }
 
+    /**
+     * @brief 获取批量insert语句
+     *
+     * @param $table 表名
+     * @param $rows 多行数据数组
+     * @param $options 选项
+     * @param $onDup 键冲突时的字段值列表
+     *
+     * @return
+     */
+    public static function getInsertBatch($_db, $table, $rows, $options = NULL, $onDup = NULL, $is_prepared = false, &$bindParam = false)
+    {
+        self::$db = $_db;
+        
+        // 验证输入数据
+        if (empty($rows) || !is_array($rows)) {
+            self::$sql = NULL;
+            return NULL;
+        }
+        
+        $sql = 'INSERT ';
+        
+        // 1. options
+        if (!empty($options)) {
+            if (is_array($options)) {
+                $options = implode(' ', $options);
+            }
+            $sql .= "$options ";
+        }
+        
+        // 2. table
+        $sql .= "INTO $table ";
+        
+        // 3. 获取所有字段名（使用第一行的字段）
+        $firstRow = $rows[0];
+        $fields = array_keys($firstRow);
+        $fieldList = implode(', ', $fields);
+        $sql .= "($fieldList) VALUES ";
+        
+        // 4. 构建值列表和绑定参数
+        $valueGroups = array();
+        $bindParam = array();
+        
+        foreach ($rows as $row) {
+            $placeholders = array();
+            foreach ($fields as $field) {
+                if (array_key_exists($field, $row)) {
+                    $placeholders[] = '?';
+                    $bindParam[] = $row[$field];
+                } else {
+                    // 如果某行缺少字段，使用NULL
+                    $placeholders[] = '?';
+                    $bindParam[] = NULL;
+                }
+            }
+            $valueGroups[] = '(' . implode(', ', $placeholders) . ')';
+        }
+        
+        $sql .= implode(', ', $valueGroups);
+        
+        // 5. ON DUPLICATE KEY UPDATE 处理
+        if (!empty($onDup)) {
+            $sql .= ' ON DUPLICATE KEY UPDATE ';
+            if ($is_prepared) {
+                list($onDupSql, $onDupBind) = self::__makeListPrepared($onDup, self::LIST_SET);
+                $sql .= $onDupSql;
+                $bindParam = array_merge($bindParam, $onDupBind);
+            } else {
+                $onDupSql = self::__makeList($onDup, self::LIST_SET);
+                $sql .= $onDupSql;
+            }
+        }
+        
+        if (ENV == "development") {
+            Zy_Helper_Log::addnotice("sql: [" . $sql . "] bind: [". json_encode($bindParam) ."]" );
+        }
+        
+        self::$sql = $sql;
+        return $sql;
+    }    
+
     private static function __makeList($arrList, $type = Zy_Database_Dbsqlmaker::LIST_SET, $cut = ', ')
     {
         if(is_string($arrList))

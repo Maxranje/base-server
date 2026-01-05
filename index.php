@@ -1,6 +1,7 @@
 <?php
+
 define('APP_NAME',  'mapi');
-define('ENV',       'production');
+define('ENV',       'development');
 define('BASEPATH',  dirname(__FILE__).DIRECTORY_SEPARATOR);
 define('SYSPATH',   BASEPATH . 'library/');
 define('VIEWPATH',  BASEPATH . 'public/mis');
@@ -13,7 +14,7 @@ switch (ENV) {
 		error_reporting(-1);
 
         # reset path
-        define('HOSTNAME',   "http://192.168.1.25:8060/");        
+        define('HOSTNAME',   "http://127.0.0.1:8020/");        
 		break;
 
 	case 'production':
@@ -28,5 +29,11 @@ switch (ENV) {
 		exit(1);
 }
 
+// 注册系统加载文件
 require_once SYSPATH . 'autoload/autoload.php';
+
+// 注册第三方加载文件
+require_once VENDORPATH . 'autoload.php';
+
+// 系统启动
 Zy_Core_Bootstrap::getInstance()->run();

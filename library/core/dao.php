@@ -190,16 +190,16 @@ class Zy_Core_Dao{
      * </code>
      * @return bool 全部插入成功返回true，否则返回false
      */
-    public function insertBatch($arrFields) {
+    public function insertBatch($arrFields,$options = NULL, $onDup = NULL) {
         if (empty($this->_db)) {
             $this->_db = Zy_Database_Dbservice::getDB($this->_dbName);
         }
 
         $arrFields = Zy_Database_Dbservice::mapRow($arrFields, $this->arrFieldsMap);
-        $querySql = Zy_Database_Dbsqlmaker::getInsert ($this->_db, $this->_table, $arrFields, $options, $onDup, $this->isPrepared, $bindParams);
+        $querySql = Zy_Database_Dbsqlmaker::getInsertBatch($this->_db, $this->_table, $arrFields, $options, $onDup, $this->isPrepared, $bindParams);
         $this->_res = $this->_db->prepared_query($querySql, $bindParams);
         return $this->_res === false ? false : true;
-    }    
+    } 
 
     /**
      * 返回插入后的自增ID

@@ -1,6 +1,6 @@
 <?php
 
-namespace Composer\Autoload;
+namespace Zycomposer\Autoload;
 defined('BASEPATH') OR exit('No direct script access allowed');
 
 // 使用示例：

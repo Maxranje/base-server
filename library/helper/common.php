@@ -21,7 +21,7 @@ class Zy_Helper_Common
 
 
     // HTML实体字符编码
-    public static function html_escape($str, $double_encode = TRUE)
+    public static function htmlEscape($str, $double_encode = TRUE)
     {
         if (empty($str))
         {
@@ -31,22 +31,22 @@ class Zy_Helper_Common
     }
 
     // 检测是否是AJAX请求
-    public static function is_Ajax()
+    public static function isAjax()
     {
         return isset($_SERVER["HTTP_X_REQUESTED_WITH"]) && strtolower($_SERVER["HTTP_X_REQUESTED_WITH"])=="xmlhttprequest";
     }
 
     // 重定向错误页面
-    public static function redirect_error ($errno)
+    public static function redirectError ($errno)
     {
         $serverdns = Zy_Helper_Config::getConfig('config')['serverdns'];
-        self::http_redirect($serverdns . '/error.html?status=' . $errno) ;
+        self::httpRedirect($serverdns . '/error.html?status=' . $errno) ;
     }
 
     // 重定向其他页面
-    public static function http_redirect ($url, $status = 301)
+    public static function httpRedirect ($url, $status = 301)
     {
-        self::set_header_status($status);
+        self::setHeaderStatus($status);
         header('Location: ' . $url) ;
         exit;
     }
@@ -83,7 +83,7 @@ class Zy_Helper_Common
     }
 
     // 获取配置中mime类型
-    public static function get_mimes()
+    public static function getMimes()
     {
         static $_mimes;
         if (empty($_mimes))
@@ -99,7 +99,7 @@ class Zy_Helper_Common
      *
      * @return boolean
      */
-    public static function is_https()
+    public static function isHttps()
     {
         if ( ! empty($_SERVER['HTTPS']) && strtolower($_SERVER['HTTPS']) !== 'off')
         {
@@ -123,7 +123,7 @@ class Zy_Helper_Common
     /**
      * 设置消息头状态码
      */
-    public static function set_header_status ($code = 200, $text = '')
+    public static function setHeaderStatus ($code = 200, $text = '')
     {
         if (empty($code) OR ! is_numeric($code))
         {
@@ -202,7 +202,7 @@ class Zy_Helper_Common
         header($server_protocol.' '.$code.' '.$text, TRUE, $code);
     }
 
-    static public function rand_string($len=6,$type=0,$addChars='') {
+    static public function randString($len=6,$type=0,$addChars='') {
         $str ='';
         switch($type) {
             case 0:
@@ -237,40 +237,5 @@ class Zy_Helper_Common
             $str     =   substr($chars,0,$len);
         }
         return $str;
-    }
-
-    public static function sendCaptchaMsg ($mobile, $code) {
-        $api = 'https://dysmsapi.aliyuncs.com/?PhoneNumbers=%s&SignName=%s&TemplateCode=%s&TemplateParam=%s';
-        $SignName       = "中鼎博雅";
-        $TemplateCode   = 'SMS_153055065';
-        $AccessKeyId    = 'LTAI4Fxy55DiXm1EwhqHAcnF';
-        $TemplateParam  = json_encode(['code' => $code]);
-
-        $api = sprintf($api, $mobile, $SignName, $TemplateCode, $AccessKeyId. $TemplateParam);
-
-        return self::http($api, 'GET');
-    }
-
-    public static function http($url, $method = 'POST', $params = [], $header = [], $cookie = '', $userAgent = '', $option = [], & $httpcode = 0) {
-
-        $request = Zy_Helper_Curl::getInstance();
-        $request->setUrl($url);
-        $request->setParams($params);
-        $request->setMethod($method);
-        $request->setHeader($header);
-        $request->setCookie($cookie);
-        $request->setOptions($option);
-        $request->setUserAgent($userAgent);
-
-        $request->exec();
-
-        $result = $request->fetch();
-
-        $httpcode = $request->httpInfo();
-
-        $request->close();
-
-        return $result;
-
     }
 }
